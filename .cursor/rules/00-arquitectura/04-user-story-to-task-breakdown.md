@@ -35,6 +35,7 @@ Incluir **antes** de "1) HU Refinada" una tabla con:
 | **Superficie**     | `BACKEND`, `WEB`, `CAPACITOR`, `MOBILE_NATIVE`, `MIXTA` |
 | **Stack cliente**  | `REACT`, `FLUTTER`, `REACT_NATIVE`, `NINGUNO` (si solo backend) |
 | **Repositorio propietario** | Repo donde se implementa esta TR (si difiere del SPEC) |
+| **Directorio de trabajo** | Ruta relativa exacta para implementación y tests (`mobile/`, `apps/smoke-flutter/`, etc.) |
 | **Contrato API**   | OpenAPI / proveedor (`TR-INT`, `TR-MOB` con API externa) |
 | Última actualización | YYYY-MM-DD                               |
 | Estado             | Ver **`.cursor/rules/base/00-arquitectura/07-estado-hu-tr.md`**. Al generar el TR: **Pendiente**. |

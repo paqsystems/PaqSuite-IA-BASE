@@ -23,7 +23,7 @@ Ejecutar **en este orden** (prompts Open-Spec + skills de apoyo):
 | 5 | **C** | **TR** **solo** desde SPEC + HU: `prompts/openspec-03-TR-desde-SPEC-y-HU.md`. |
 | 6 | **D1** | Planificar implementación antes de tocar código. |
 | 7 | **D** | Ejecutar la TR (implementación). |
-| 8 | **E** | Tests automáticos (backend + unitarios + E2E). |
+| 8 | **E** | Tests automáticos según la superficie declarada en la TR. |
 | 9 | **F1** | Verificar evidencia antes de afirmar cierre. |
 | 10 | **F** | Verificación documental: `prompts/openspec-05-verificar-implementacion.md`. |
 | — | — | Actualizar **Estado** en HU/TR según **`07-estado-hu-tr.md`** (**Especificado** tras **A+B+C** alineados; **Pendiente de Revisión** tras **D**). |
@@ -54,9 +54,9 @@ Ejecutar **en este orden** (prompts Open-Spec + skills de apoyo):
 
 ---
 
-## Índice alfabético (partes **A**–**T**)
+## Índice alfabético (partes **A**–**U**)
 
-El orden de las filas **es el alfabético A–T** y coincide con el **orden de lectura** de las secciones siguientes (A0 va **antes** de A). El **núcleo Open-Spec** **A0→A→B→C→D→E→F** es cronológico; **A→B→C→D→E→F** sigue siendo alfabético. **Correcciones / CC:** registro markdown (sin Jira) → **G→D→E→F→I** (**A0 embebido** + **§0** dentro de **G**; **G** incluye cierre del bloque CC como **Especificado**). **H** es **opcional** (solo cierre sin volcado completo). **D**/**E**/**F** se aplican **por ítem** o entrega. **J** encadena **A→B** desde producto. **Transversales** **N–T** no imponen secuencia única respecto del núcleo.
+El orden de las filas **es el alfabético A–U** y coincide con el **orden de lectura** de las secciones siguientes (A0 va **antes** de A). El **núcleo Open-Spec** **A0→A→B→C→D→E→F** es cronológico; **A→B→C→D→E→F** sigue siendo alfabético. **Correcciones / CC:** registro markdown (sin Jira) → **G→D→E→F→I** (**A0 embebido** + **§0** dentro de **G**; **G** incluye cierre del bloque CC como **Especificado**). **H** es **opcional** (solo cierre sin volcado completo). **D**/**E**/**F** se aplican **por ítem** o entrega. **J** encadena **A→B** desde producto. **Transversales** **N–U** no imponen secuencia única respecto del núcleo ( **U** = arranque de repo; típicamente **antes** de A si el producto no existe).
 
 | Parte | Tema | Comando / prompt |
 |-------|------|------------------|
@@ -69,7 +69,7 @@ El orden de las filas **es el alfabético A–T** y coincide con el **orden de l
 | **C1** | Revisión de ambigüedad de la TR | `/tr-ambiguity-review` |
 | **D1** | Planificación IA antes de implementar | `/ai-planning-mode` |
 | **D** | Ejecutar TR | "Ejecutá la TR …" |
-| **E** | Tests | "Ejecutá los tests" / "Corré los tests" |
+| **E** | Tests por superficie | `openspec-0E-tests-por-superficie.md` · "Ejecutá los tests de la TR [ruta]" |
 | **F1** | Verificación del agente | `/agent-verification-guide` |
 | **F** | Verificación docs ↔ código (**openspec-05**) | Ver **PARTE F** |
 | **G** | CC: **A0 embebido** si falta `Jira:` + §0 + volcado a updates + **cierre bloque** → **Especificado** + Epic → **Control calidad** | "Corrige los errores del dd/MM/yyyy de xx" … |
@@ -87,6 +87,8 @@ El orden de las filas **es el alfabético A–T** y coincide con el **orden de l
 | **R** | Despliegue estándar GitHub/Vercel/Forge | "Configura el despliegue estándar de [NOMBRE_PROYECTO]" |
 | **S** | Cableado consumo SDK Framework (host) | "Adaptá el proyecto a consumir el SDK por repo labo" / "… por deploy" |
 | **T** | Actualizar preview (`develop`) o productiva (`main`) | "Actualizá la versión preview" / "… develop" / "… productiva" |
+| **U** | Scaffold / inicio de proyecto (web, Capacitor, Flutter) | Ver **PARTE U** · "Scaffoldeá el proyecto …" |
+| **V** | Builds productivos Android/iOS (APK/IPA, sin emuladores) | `generar-build-mobile-productivo.md` · "Generá los builds productivos Android e iOS" |
 
 ---
 
@@ -385,43 +387,46 @@ El asistente debe:
 
 ## PARTE E – Ejecución de tests (por superficie)
 
-### Comando: "Ejecutá los tests" / "Corré los tests"
+### Comando: "Ejecutá los tests de la TR [ruta]" / "Corré los tests de la TR [ruta]"
 
 Cuando el usuario escriba algo como:
 > Ejecutá los tests
 > Corré los tests
 > Ejecutá tests unitarios y E2E
 
+También puede ejecutarse el prompt dedicado
+`prompts/openspec-0E-tests-por-superficie.md`.
+
 el asistente debe:
 
-1. Detectar superficie según TR o carpetas del repo:
-   - `backend/` → PHPUnit (`php artisan test`).
-   - `frontend/` → Vitest + Playwright (`51-testing.md`).
-   - `mobile/` → `flutter test` / `integration_test` (`52-flutter-testing-rules.mdc`) — **no** exigir npm si no hay `frontend/`.
+1. Exigir la **ruta completa de la TR**. Si no se informa, solicitarla antes de
+   ejecutar cualquier suite. No inferir la superficie solamente por las carpetas.
+2. Leer primero los metadatos de la TR:
+   `tipoTr`, `superficie`, `stackCliente`, `repositorioPropietario`,
+   `directorioTrabajo` y la sección de estrategia/evidencia de tests.
+3. Resolver la superficie desde la TR, con esta prioridad:
+   - `TR-BE` / `BACKEND` → PHPUnit (`php artisan test`) si la TR lo exige.
+   - `TR-FE-WEB` / `WEB` / `CAPACITOR` → Vitest y Playwright según la TR,
+     usando `51-testing.md` y `50-playwright-testing-rules.md`.
+   - `TR-MOB` / `MOBILE_NATIVE` / `FLUTTER` → `flutter test` y
+     `flutter test integration_test` según la TR, usando
+     `52-flutter-testing-rules.mdc`. **No ejecutar Vitest ni Playwright.**
+   - `MIXTA` → separar las suites por repositorio/superficie; no mezclar
+     Playwright e `integration_test` en una misma TR salvo que la TR lo
+     declare expresamente.
+4. Ejecutar los comandos desde `directorioTrabajo` o desde la ruta que indique
+   `repositorioPropietario`. `mobile/` es la convención habitual, pero no se
+   debe asumir: puede ser `apps/smoke-flutter/` u otra ruta.
+5. Informar antes de ejecutar:
+   - superficie y tipo de TR detectados;
+   - directorio de trabajo;
+   - suites que se ejecutarán;
+   - suites excluidas por contrato.
+6. Ejecutar cada superficie en terminal separada cuando corresponda y registrar
+   el resultado exacto de cada comando. Un `frontend/` presente no habilita
+   tests web si la TR actual es `TR-MOB`.
 
-2. Indicar la ejecución de los siguientes comandos,
-   **en terminales separadas** , en este orden:
-
-1) Tests backend
-En una terminal:
-cd backend
-php artisan test
-2) Tests unitarios (frontend)
-En otra terminal:
-cd frontend
-npm run test:run
-3) Tests E2E (frontend) — solo si existe `frontend/` y la TR es web/Capacitor
-En otra terminal:
-cd frontend
-npm run test:e2e
-
-4) Tests Flutter — solo si existe `mobile/` y la TR es `TR-MOB`
-En otra terminal:
-cd mobile
-flutter test
-flutter test integration_test
-
-Taxonomía: `docs/_base/98-metodologia/tipos-tr-y-superficies.md`.
+Taxonomía: `.cursor/docs/98-metodologia/tipos-tr-y-superficies.md`.
 
 ### Cierre Jira (MUST)
 
@@ -855,11 +860,12 @@ Variantes (misma PARTE O):
 
 El asistente debe:
 
-1. Asumir que el proyecto sigue la siguiente estructura:
-   - `backend/` (Laravel)
-   - `frontend/` (Vite / React)
+1. **Detectar estructura** (no asumir siempre fullstack):
+   - `backend/` + `frontend/` — host web habitual.
+   - Solo `mobile/` — cliente Flutter (API externa o backend ya desplegado); ver **§O.6**.
+   - `backend/` + `frontend/` + `mobile/` — **fullstack-web-flutter**: sync web en §O.4–O.5; Flutter en §O.6.
 
-2. **SDK Cloudsmith (GEN-35):** si el host consume `paqsuite/laravel-core` / `@paqsuite/react-core` desde Cloudsmith, comprobar (sin imprimir el valor) que exista `CLOUDSMITH_READ_TOKEN` en el entorno. Si falta, **no** arrancar `npm install` / `composer install` a ciegas: indicar la regla **`.cursor/rules/base/00-arquitectura/45-host-sdk-cloudsmith.mdc`** (variable de usuario Windows + `auth.json` Composer). Composer no lee `backend/.env` para el registry.
+2. **SDK Cloudsmith (GEN-35):** si existe `backend/` o `frontend/` y el host consume `paqsuite/laravel-core` / `@paqsuite/react-core` desde Cloudsmith, comprobar (sin imprimir el valor) que exista `CLOUDSMITH_READ_TOKEN` en el entorno. Si falta, **no** arrancar `npm install` / `composer install` a ciegas: indicar la regla **`.cursor/rules/base/00-arquitectura/45-host-sdk-cloudsmith.mdc`** (variable de usuario Windows + `auth.json` Composer). Composer no lee `backend/.env` para el registry. Repo **solo `mobile/`** sin host web: esta comprobación **no aplica** salvo que el usuario también instale PHP host en el mismo workspace.
 
 3. **Túnel / conectividad SQL (si aplica):** si el backend usa MySQL remoto vía túnel, abrirlo **antes** del sync y del `serve`, en terminal aparte (mantener abierta). Ejemplo documentado ERP:
 
@@ -871,6 +877,8 @@ cd "C:\Programacion\PaqSuite-IA-ERP"
 O equivalente SSH documentado en el host. Si la BD es SQL Server/RDS directo desde `.env`, omitir túnel.
 
 ### O.4 — Sincronización de instalación (GEN-34), antes de `php artisan serve`
+
+**No aplica** si el workspace **solo** tiene `mobile/` y la API es remota (sin `backend/` local). En ese caso saltar a **§O.6** salvo que el usuario pida levantar un backend en otra ruta.
 
 Ejecutar **en `backend/`** salvo que el usuario pidió **sin tocar la BD**.
 
@@ -912,6 +920,18 @@ npm run dev
    - **Frontend** (Vite; p. ej. `http://localhost:3000/` según `frontend/vite.config.ts`).
    - **Backend** (Laravel; p. ej. `http://127.0.0.1:8000` si `php artisan serve` usa host y puerto por defecto).
    - **OpenAPI (Swagger UI):** misma base URL que el backend + la ruta configurada en `backend/config/l5-swagger.php` (`documentations.default.routes.api`, actualmente **`/api/documentation`**). Ejemplo con backend en `127.0.0.1:8000`: `http://127.0.0.1:8000/api/documentation`. Si el usuario arranca el backend en otro host o puerto, ajustar la base en consecuencia.
+
+Omitir frontend/OpenAPI si **no** existe `frontend/` (perfil mobile o backend API-only).
+
+### O.6 — Entorno Flutter (`mobile/`)
+
+Cuando exista `mobile/` o el usuario trabaje una TR `TR-MOB`:
+
+1. Comprobar Flutter en PATH (`flutter --version`); si falla, [`07-instalacion-flutter-sdk-windows.md`](../../docs/01-mobile/07-instalacion-flutter-sdk-windows.md) y `setup-flutter-windows.ps1` donde el repo lo documente.
+2. Desde `mobile/`: `flutter pub get` → `flutter test` (smoke local) antes de emulador si la TR no exige dispositivo.
+3. **API local:** documentar URL en `docs/06-operacion/` del producto; emulador Android → `http://10.0.2.2:<puerto>` **sin** sufijo `/api/v1` en la base si la app ya lo concatena (referencia piloto smoke-backend).
+4. **`flutter run`:** usar `-d <emulator-id>`; no asumir Windows desktop como target por defecto en TR de dispositivo.
+5. Si el usuario pidió solo Flutter y **no** hay `backend/` en el repo, **no** ejecutar §O.4 ni `npm run dev`; validar contra API acordada (Forge, otro producto o lab).
 
 ---
 
@@ -991,6 +1011,17 @@ del proyecto. El asistente debe:
 
 Si no se informa `[NOMBRE_PROYECTO]`, pedirlo antes de ejecutar la skill.
 
+### Perfiles con mobile (must leer antes de ejecutar R)
+
+| Perfil | PARTE R (Vercel/Forge web) | Además |
+|--------|---------------------------|--------|
+| `web-fullstack` | Completo según skill | — |
+| `web-capacitor` | Igual que web + verificar que el proyecto Vercel build incluye pipeline mobile/Capacitor si el producto lo documenta | `01-mobile/README.md` |
+| `fullstack-web-flutter` | Web **completo**; CI con job `mobile-flutter` (`00-github-actions-ci-scaffold.md`) | Artefactos store: [`01-mobile/native/ci-firma-y-distribucion.md`](../../docs/01-mobile/native/ci-firma-y-distribucion.md) — **fuera** de Vercel |
+| `mobile-flutter` (solo `mobile/`) | **No** exigir Vercel ni Forge del slug web salvo que exista `backend/` en el mismo repo | GitHub + CI Flutter; URL API en `docs/06-operacion/` |
+
+Si el usuario pide «despliegue estándar» en un repo **solo Flutter**, **preguntar** si la API vive en otro host ya desplegado; no inventar un `{proyecto}.paqsystems.com` sin SPA web.
+
 **R vs T:** esta parte **configura** la plataforma (proyecto Vercel, sitios Forge, DNS, ruleset). Para **actualizar una versión** (commit/PR/merge y comprobar Vercel/Forge) usar **PARTE T** («Actualizá la versión preview/productiva»).
 
 ### Skill asociada
@@ -1027,6 +1058,8 @@ Si el mensaje no indica el modo, **pedir** explícitamente: *repo labo* o *deplo
 ### Alcance — solo proyectos **host**
 
 Esta parte aplica **únicamente** a repositorios **producto host** que consumen el SDK PaqSuite Framework (`paqsuite/laravel-core` + `@paqsuite/react-core`), no al monorepo Framework ni a repos sin esas dependencias.
+
+**Excepción:** repositorio **solo** `mobile/` (Flutter contra API **externa** sin `laravel-core` en el workspace) → **PARTE S no aplica**; citar `adopcion-sdk-flutter.md` cuando existan paquetes Dart.
 
 **Criterio de host (comprobar en el workspace actual):**
 
@@ -1252,6 +1285,61 @@ Incluir el aviso de **regla 17** si hay migrate/seed/`.env` que Forge **no** apl
 
 ---
 
+## PARTE U — Scaffold / inicio de proyecto (perfil y mobile)
+
+Antes de generar código en un **repo nuevo** o rescaffold parcial, el asistente debe **enrutar** según perfil. SoT de perfiles: **`.cursor/docs/00-inicio-arquitectura.md`** (tabla perfiles) · mobile nativo: **`.cursor/docs/00-inicio-arquitectura-mobile-nativo.md`**.
+
+### Comandos (equivalentes)
+
+```text
+Scaffoldeá el proyecto [NOMBRE] en modo MONO/MULTI
+Inicializá un proyecto PaqSuite con backend y frontend
+Scaffoldeá un proyecto mobile Flutter solo
+Inicializá proyecto web + Flutter nativo
+```
+
+También: invocar con **plataforma + perfil + MONO|MULTI** sin usar el verbo «scaffold» debe seguir esta misma parte.
+
+### Enrutado obligatorio (MUST)
+
+| Perfil | Prompt principal | Guías | Carpetas típicas |
+|--------|------------------|-------|------------------|
+| `web-fullstack` | [`scaffold-fullstack-inicio-proyecto.md`](../../prompts/scaffold-fullstack-inicio-proyecto.md) | `.cursor/docs/00-inicio-arquitectura.md` | `backend/`, `frontend/` |
+| `web-capacitor` | Igual fullstack + §Capacitor en prompt | `.cursor/docs/01-mobile/README.md` · GEN-22 | `frontend/` + Capacitor |
+| `mobile-flutter` | [`scaffold-mobile-nativo-inicio-proyecto.md`](../../prompts/scaffold-mobile-nativo-inicio-proyecto.md) | `.cursor/docs/00-inicio-arquitectura-mobile-nativo.md` | `mobile/` (± docs) |
+| `fullstack-web-flutter` | Fullstack **fase 1** + mobile nativo **fase 2** | Ambas guías `.cursor/docs/` | `backend/`, `frontend/`, `mobile/` |
+
+**Prohibido** usar solo `scaffold-fullstack-inicio-proyecto.md` cuando el perfil es `mobile-flutter` (sin web). **Prohibido** crear `mobile/` Flutter por defecto al pedir «mobile» en create-app — eso es **Capacitor** salvo perfil Flutter explícito.
+
+### Datos mínimos antes de scaffoldear
+
+1. **Perfil** (tabla arriba). Si el usuario dice «con mobile» sin más → **preguntar:** Capacitor (`web-capacitor`) vs Flutter (`mobile-flutter` / `fullstack-web-flutter`).
+2. **MONO** o **MULTI** (modalidad empresarial).
+3. **Slug `{proyecto}`** — obligatorio si hay deploy web Vercel/Forge.
+4. **Backend (solo Flutter):** `PROPIO` \| `API_COMPARTIDA` \| `EXTERNO` + URL/OpenAPI si externo.
+5. **Symlinks** según `symlinks_paqsuite_ia.md` — verificar; no crear sin consentimiento del humano.
+
+### Comportamiento del asistente
+
+1. Leer el prompt enrutado y la guía base correspondiente **completa** antes de escribir archivos.
+2. **`web-fullstack` / `web-capacitor`:** ejecutar `scaffold-fullstack-inicio-proyecto.md`; no commit/push salvo pedido.
+3. **`mobile-flutter`:** ejecutar `scaffold-mobile-nativo-inicio-proyecto.md`; **no** exigir `@paqsuite/react-core` ni Vercel.
+4. **`fullstack-web-flutter`:** orden fijo — backend+frontend (fullstack) → `mobile/` (prompt nativo, backend **PROPIO**). Un solo OpenAPI del host.
+5. Tras scaffold web con deploy: recordar **PARTE R** solo si aplica el perfil; Flutter store/CI es documentación `01-mobile/native/ci-firma-y-distribucion.md`.
+6. **PARTE O** posterior: §O.4–O.5 si hay `backend/`; §O.6 si hay `mobile/`.
+7. **Jira (opcional):** no crear Epic automáticamente; si el producto inicia SDD formal, **A0** sobre SPEC del producto.
+
+### Anti-patrón
+
+| Anti-patrón | Corrección |
+|-------------|------------|
+| Pedir fullstack y generar solo `mobile/` | Confirmar perfil |
+| Capacitor + `mobile/` Flutter duplicados sin pedido | Un solo stack cliente por feature salvo `fullstack-web-flutter` |
+| Olvidar overlay `docs/00-Contexto/mobile-native/` en Flutter | MONO vs MULTI en headers/login |
+| `@paqsuite/create-app` con «Mobile» = Flutter | Documentar Capacitor; Flutter = prompt U |
+
+---
+
 ## Reglas generales (aplican a todos los comandos)
 - No inventar prompts fuera de los definidos.
 - **Control de Calidad — Jira (MUST, todos los hosts):** registrar un hito (agente o a mano) = **solo markdown**. Crear/transicionar Jira **solo** en **PARTE G** (A0 embebido si falta `Jira:`). Prohibido A0 al «generá un hito en CC».
@@ -1270,14 +1358,16 @@ Correcciones: registro CC (markdown, **sin** Jira) → **G** (**A0 embebido** si
 
 Referencias: **`.cursor/rules/00-arquitectura/08-open-spec-gobernanza.md`**, **`docs/_base/_OPEN-SPEC-METODOLOGIA.md`**.
 
-Además: Git (**N**, incluido **PR a develop** con precondición SDK **deploy** en hosts), entorno (**O**), i18n (**P**), manual (**Q**), despliegue estándar (**R**), cableado SDK host (**S**), actualizar versión Preview/Productiva con merge + Vercel/Forge (**T**), modelo de datos vía **Parte J**.
+Además: Git (**N**, incluido **PR a develop** con precondición SDK **deploy** en hosts), entorno (**O**, incl. **§O.6** Flutter), i18n (**P**), manual (**Q**), despliegue estándar (**R**, matriz por perfil mobile), cableado SDK host (**S**), actualizar versión Preview/Productiva con merge + Vercel/Forge (**T**), scaffold/inicio por perfil (**U**), modelo de datos vía **Parte J**.
 
 Permite usar comandos cortos, claros y sin copy/paste,
 reduciendo errores humanos y mejorando la productividad.
 
 ### Invocaciones combinadas
 
-Si el usuario escribe en un mismo mensaje ambas frases (por ejemplo: **Iniciá el entorno de desarrollo** y **ejecutá los tests**), el asistente debe aplicar primero la PARTE **O** (sync GEN-34 §O.4 salvo «sin tocar la BD»; luego terminales con backend y frontend en ejecución e informar URLs según §O.5) y luego la PARTE **E** (abrir las tres terminales de tests: backend, unitarios, E2E). Las invocaciones son acumulables en el orden **O → E**.
+Si el usuario escribe en un mismo mensaje ambas frases (por ejemplo: **Iniciá el entorno de desarrollo** y **ejecutá los tests**), el asistente debe aplicar primero la PARTE **O** (sync GEN-34 §O.4 salvo «sin tocar la BD» o repo solo `mobile/`; luego terminales con backend y frontend si existen, §O.6 si hay `mobile/`) y luego la PARTE **E** (solo capas presentes: backend, frontend, Flutter). Las invocaciones son acumulables en el orden **O → E**.
+
+**Scaffold + entorno:** «Scaffoldeá … e iniciá el entorno» → orden **U → O** (no invertir).
 
 ### Funciones de las Skills
 
@@ -1289,3 +1379,269 @@ Si el usuario escribe en un mismo mensaje ambas frases (por ejemplo: **Iniciá e
 | **D1** | `/ai-planning-mode` | ¿Cómo codificar (archivos, orden, riesgos técnicos)? |
 | **F1** | `/agent-verification-guide` | ¿La documentación y la codificación son consistentes? |
 | **N1** | `/write-pr-report` | ¿Qué va en el PR y con qué evidencia está listo para revisión humana? |
+
+---
+
+## Prompts para Mobile Nativo
+
+Este capítulo es obligatorio cuando el alcance usa **Flutter nativo**. Su
+objetivo es impedir que un proceso Flutter sea tratado como Capacitor o como
+frontend web durante cualquier etapa del SDD.
+
+### 1. Diferencia obligatoria: Capacitor vs Flutter
+
+No usar «mobile» sin especificar la superficie:
+
+| Superficie | Identificación | Carpeta habitual | Contrato |
+|---|---|---|---|
+| Capacitor | `GEN-22`, `CAPACITOR` | `frontend/` | React/DevExtreme; rama `isNativeApp()` |
+| Flutter nativo | `GEN-33`, `MOBILE_NATIVE`, `FLUTTER` | `mobile/` u otra ruta declarada | Widgets Flutter; `TR-MOB` |
+
+Flutter nativo no usa `@paqsuite/react-core`, DevExtreme, Vitest ni
+Playwright como estrategia predeterminada. Una HU que incluya web y Flutter
+debe descomponerse en TR hermanas, no mezclar ambas superficies
+implícitamente.
+
+### 2. U — Scaffold
+
+Usar `scaffold-mobile-nativo-inicio-proyecto.md`, nunca solamente el prompt
+fullstack si el perfil es solo Flutter.
+
+Prompt recomendado:
+
+```text
+Scaffoldeá el proyecto [NOMBRE] con perfil mobile-flutter,
+modalidad MONO/MULTI, backend PROPIO/API_COMPARTIDA/EXTERNO,
+stack Flutter y directorio de trabajo [RUTA].
+```
+
+Antes de scaffoldear deben estar definidos:
+
+- perfil: `mobile-flutter` o `fullstack-web-flutter`;
+- modalidad: `MONO` o `MULTI`;
+- backend: `PROPIO`, `API_COMPARTIDA` o `EXTERNO`;
+- proveedor y OpenAPI si la API es externa;
+- plataformas objetivo: Android/iOS, salvo excepción documentada.
+
+En `fullstack-web-flutter`, ejecutar primero el scaffold web y después el
+prompt nativo. No crear Flutter automáticamente ante la palabra genérica
+«mobile»: preguntar si se trata de Capacitor o Flutter.
+
+### 3. A — SPEC
+
+El SPEC debe declarar explícitamente:
+
+```text
+superficie: MOBILE_NATIVE
+stackCliente: FLUTTER
+tipoTr esperado: TR-MOB
+GEN: GEN-33
+```
+
+Si también existe web, declarar el dominio común y separar el anexo o la
+presentación mobile. No aplicar GEN-22/Capacitor a un alcance que sea Flutter.
+
+Prompt recomendado:
+
+```text
+Creá el SPEC indicando explícitamente:
+superficie MOBILE_NATIVE,
+stackCliente FLUTTER,
+GEN-33,
+y sin aplicar GEN-22/Capacitor.
+```
+
+### 4. B — HU
+
+Generar la HU exclusivamente desde el SPEC. En sus metadatos y criterios de
+aceptación conservar qué es común, qué es solo Flutter y qué es solo web.
+Escribir `solo Flutter` o `MOBILE_NATIVE`; no escribir solamente `solo mobile`.
+
+Prompt:
+
+```text
+Generá la HU a partir del SPEC [ruta completa].
+Conservá la separación MOBILE_NATIVE/FLUTTER frente a WEB o CAPACITOR.
+```
+
+### 5. C — TR
+
+Generar TR hermanas cuando corresponda. Una TR Flutter debe incluir:
+
+```text
+tipoTr: TR-MOB
+superficie: MOBILE_NATIVE
+stackCliente: FLUTTER
+repositorioPropietario: [repo]
+directorioTrabajo: [ruta real]
+modalidad: MONO/MULTI
+backend: PROPIO/API_COMPARTIDA/EXTERNO
+evidencia:
+  - flutter test
+  - flutter test integration_test
+  - matriz-verificacion-mobile
+```
+
+El `directorioTrabajo` es obligatorio cuando el código no está en
+`mobile/`, por ejemplo `apps/smoke-flutter/`. No asumir que la presencia de
+`frontend/` habilita pruebas web.
+
+Prompt:
+
+```text
+Generá la TR con tipoTr TR-MOB, superficie MOBILE_NATIVE,
+stackCliente FLUTTER, repositorio propietario [repo]
+y directorio de trabajo [ruta real].
+```
+
+No mezclar Playwright e `integration_test` en una misma TR, salvo que la TR
+declare explícitamente una superficie `MIXTA` y separe los comandos.
+
+### 6. C1 — Ambigüedad de la TR
+
+Ejecutar `/tr-ambiguity-review` antes de D1. La revisión debe comprobar como
+mínimo `tipoTr`, `superficie`, `stackCliente`, repositorio, directorio,
+contrato API y estrategia de tests.
+
+Prompt:
+
+```text
+Revisá la ambigüedad de la TR [ruta completa] y verificá especialmente
+tipoTr, superficie, stackCliente, repositorio, directorio y estrategia Flutter.
+```
+
+Si la TR no permite saber dónde se ejecutan los tests o qué herramientas están
+prohibidas, el resultado debe ser **No apto** hasta corregirla.
+
+### 7. D1 y D — Planificación e implementación
+
+Usar siempre la ruta completa de la TR:
+
+```text
+Planificá la implementación de la TR [ruta completa],
+tipoTr TR-MOB, superficie MOBILE_NATIVE, stack FLUTTER.
+```
+
+```text
+Ejecutá la TR [ruta completa].
+Es una TR-MOB de superficie MOBILE_NATIVE y stack FLUTTER.
+```
+
+`openspec-04-Ejecucion-de-una-TR.md` es la fuente de verdad. La implementación
+debe seguir las reglas Flutter, usar kardex cuando corresponda y actualizar la
+trazabilidad de la TR.
+
+### 8. E — Tests
+
+No usar únicamente «Ejecutá los tests» en un repositorio con varias
+superficies. Usar:
+
+```text
+Ejecutá los tests de la TR [ruta completa].
+Es TR-MOB, superficie MOBILE_NATIVE, stack FLUTTER.
+Ejecutá únicamente flutter test y flutter test integration_test
+desde [directorio real]. No ejecutes Vitest ni Playwright.
+```
+
+Orden obligatorio:
+
+1. Leer la TR y sus metadatos antes de elegir comandos.
+2. Resolver `directorioTrabajo` y `repositorioPropietario`.
+3. Informar superficie, directorio, suites incluidas y suites excluidas.
+4. Ejecutar `flutter test`.
+5. Ejecutar `flutter test integration_test` cuando lo exija la TR o el flujo
+   sea crítico.
+6. Registrar el resultado exacto de cada comando.
+
+Para `TR-MOB` no ejecutar `npm run test:run`, `npm run test:e2e` ni
+`npm run test:all` por la sola existencia de `frontend/`. Usar
+`52-flutter-testing-rules.mdc`, `testing-flutter.md` y la matriz de
+verificación mobile.
+
+### 9. F1 — Verificación de evidencia
+
+Usar `/agent-verification-guide` con la TR completa:
+
+```text
+Verificá la implementación de la TR [ruta completa]
+como TR-MOB/MOBILE_NATIVE/FLUTTER.
+La evidencia esperada es flutter test,
+integration_test y la matriz de verificación mobile.
+```
+
+La evidencia Flutter no se reemplaza por Playwright. F1 debe comprobar código,
+TR, criterios de aceptación, logs/comandos de Flutter y matriz mobile.
+
+### 10. F — Verificación documental
+
+Usar `openspec-05-verificar-implementacion.md` después de E y F1:
+
+```text
+Verificá la implementación contra la TR [ruta completa].
+Tratala como TR-MOB, superficie MOBILE_NATIVE y stack FLUTTER.
+No exijas Playwright; verificá flutter test,
+integration_test y la matriz mobile.
+```
+
+### 11. Regla de decisión rápida
+
+Antes de ejecutar cualquier test:
+
+```text
+si tipoTr == TR-MOB
+  usar flutter_test / integration_test
+  excluir Vitest / Playwright
+si tipoTr == TR-FE-WEB o superficie == WEB/CAPACITOR
+  usar Vitest / Playwright según la TR
+si tipoTr == MIXTA
+  separar comandos por superficie y repositorio
+si faltan metadatos o directorio
+  detenerse y pedir/corregir la TR
+```
+
+---
+
+## PARTE V — Generar builds productivos Android/iOS
+
+### Prompt
+
+Usar:
+
+```text
+.cursor/prompts/generar-build-mobile-productivo.md
+```
+
+Invocación recomendada:
+
+```text
+Generá los builds productivos Android e iOS del proyecto [RUTA_PROYECTO].
+Perfil: [mobile-flutter | web-capacitor | fullstack-web-flutter].
+Versión: [VERSION].
+Build number: [BUILD_NUMBER].
+Generá APK Android y IPA iOS.
+Al finalizar informá la carpeta y el nombre exacto de cada artefacto.
+```
+
+### Alcance
+
+- Genera builds **release/productivos firmados**, no debug.
+- Android: `.apk`; `.aab` solo si también se solicita el artefacto para
+  Google Play.
+- iOS: `.ipa`.
+- No inicia emuladores ni simuladores.
+- No publica automáticamente en Play Store, TestFlight ni App Store.
+- Debe informar la ruta absoluta y el nombre exacto de cada archivo generado.
+
+### Reglas de plataforma
+
+- Flutter nativo: usar `flutter build apk --release` y, en macOS con firma,
+  `flutter build ipa --release`.
+- Capacitor: ejecutar el build web productivo, `cap sync` y Gradle release;
+  iOS requiere Xcode/macOS o CI macOS.
+- En Windows se puede generar Android si la firma está configurada, pero no se
+  debe afirmar que se generó un `.ipa` firmado.
+- Si faltan certificados, perfiles, keystore o secretos de firma, detener la
+  plataforma afectada e informar el bloqueo.
+
+El prompt completo define prerrequisitos, comandos, verificación, nombres,
+carpetas, tamaño, hash y formato obligatorio de cierre.

@@ -15,6 +15,12 @@ Plan maestro: [`.cursor/docs/00-plans/PLAN-adaptacion-ecosistema-mobile-nativo-f
 | Stack cliente | `REACT`, `FLUTTER`, `REACT_NATIVE`, `NINGUNO` |
 | Propiedad backend | `PROPIO`, `API_COMPARTIDA`, `EXTERNO` |
 
+Para TR que se ejecuten fuera de la raíz estándar del producto, agregar además:
+
+| Campo | Uso |
+|---|---|
+| `directorioTrabajo` | Ruta relativa exacta desde la que deben ejecutarse los comandos de la TR, por ejemplo `mobile/` o `apps/smoke-flutter/`. |
+
 ## Taxonomía de TR
 
 | Tipo | Uso |
@@ -45,6 +51,7 @@ evidencia:
   - flutter test
   - integration_test/login_flow_test.dart
   - matriz-verificacion-mobile
+directorioTrabajo: mobile/
 ```
 
 ## HU común vs tareas por superficie
@@ -69,5 +76,9 @@ evidencia:
 | MOBILE_NATIVE | `52-flutter-testing-rules.mdc`, `testing-flutter.md` |
 
 **Prohibido** exigir Playwright en TR `TR-MOB`.
+
+La presencia de `frontend/` en un repositorio mixto no habilita tests web para
+una TR-MOB. La Parte E debe leer primero `tipoTr`, `superficie`, `stackCliente`
+y `directorioTrabajo`.
 
 **Referencia piloto:** [TR-PQ-MOB-01](./piloto/TR-PQ-MOB-01-scaffold-smoke-flutter.md) → `PaqSuite-IA-FRAMEWORK/apps/smoke-flutter/`.

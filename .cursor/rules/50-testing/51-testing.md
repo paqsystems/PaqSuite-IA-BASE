@@ -1,18 +1,26 @@
 ---
 alwaysApply: false
 ---
-# Regla: Testing – Estrategia del MVP
+# Regla: Testing – Estrategia del MVP (WEB/CAPACITOR)
 
 ## Objetivo
 Garantizar que el flujo E2E principal funcione correctamente y que la lógica
 de negocio básica sea confiable, sin sobre–dimensionar la estrategia de testing.
 
-Este archivo es el **dispatcher** de testing por superficie. Metadatos TR: [`tipos-tr-y-superficies.md`](../../docs/98-metodologia/tipos-tr-y-superficies.md).
+Este archivo contiene la estrategia de testing para **WEB/CAPACITOR**.
+El dispatcher general por superficie está en la Parte E de
+`.cursor/rules/00-arquitectura/01-prompts-programados-dispatcher.md`.
+Metadatos TR: [`tipos-tr-y-superficies.md`](../../docs/98-metodologia/tipos-tr-y-superficies.md).
+
+**No usar esta receta para Flutter nativo.** Si la TR declara
+`TR-MOB` / `MOBILE_NATIVE` / `FLUTTER`, usar exclusivamente
+[`52-flutter-testing-rules.mdc`](./52-flutter-testing-rules.mdc) y
+`.cursor/docs/01-mobile/native/testing-flutter.md`.
 
 | Superficie | Regla / documento |
 |------------|-------------------|
 | `WEB`, `CAPACITOR` (en `frontend/`) | Esta regla + `50-playwright-testing-rules.md` |
-| `MOBILE_NATIVE` (`mobile/` Flutter) | **`52-flutter-testing-rules.mdc`** + `docs/_base/01-mobile/native/testing-flutter.md` |
+| `MOBILE_NATIVE` (`mobile/` Flutter) | **`52-flutter-testing-rules.mdc`** + `.cursor/docs/01-mobile/native/testing-flutter.md` |
 | `BACKEND` | PHPUnit (`backend/tests/`) |
 
 No exigir Playwright/Vitest en TR `TR-MOB`.

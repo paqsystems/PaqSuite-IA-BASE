@@ -35,7 +35,9 @@ Tabla de metadatos del TR:
 | **SPEC relacionada** | Enlace a `rutaSpec` (obligatorio en Open-Spec completo). |
 | **Tipo TR** | `TR-BE`, `TR-FE-WEB`, `TR-MOB`, `TR-INT`, `TR-DATA`, `TR-QA`, `TR-DEVOPS` — ver [`tipos-tr-y-superficies.md`](../docs/98-metodologia/tipos-tr-y-superficies.md). |
 | **Superficie** | `BACKEND`, `WEB`, `CAPACITOR`, `MOBILE_NATIVE`, `MIXTA`. |
+| **Stack cliente** | `REACT`, `FLUTTER`, `REACT_NATIVE`, `NINGUNO`; obligatorio para TR de cliente. |
 | **Repositorio propietario** | Repo donde se implementa (si difiere del SPEC). |
+| **Directorio de trabajo** | Ruta relativa exacta para ejecutar implementación y tests (`mobile/`, `apps/smoke-flutter/`, etc.). |
 | **Contrato API** | OpenAPI / proveedor si aplica (`TR-INT`, `TR-MOB` con API externa). |
 | Estado | **`Pendiente`** al generar. |
 | Origen | Enlaces a HU y SPEC. |
@@ -54,6 +56,10 @@ Tabla de metadatos del TR:
 [SPEC]: [RUTA_SPEC]
 [HU]: [RUTA_HU]
 ```
+
+Para una TR Flutter, verificar antes de cerrarla:
+`tipoTr: TR-MOB`, `superficie: MOBILE_NATIVE`, `stackCliente: FLUTTER`,
+`repositorioPropietario`, `directorioTrabajo` y evidencia `flutter test`.
 
 Actualizá metadatos del **SPEC** y de la **HU** con enlace al TR.
 

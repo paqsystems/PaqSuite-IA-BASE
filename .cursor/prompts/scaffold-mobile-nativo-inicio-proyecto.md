@@ -2,10 +2,11 @@
 
 ## Fuente normativa (obligatoria)
 
-1. **[`docs/_base/00-inicio-arquitectura-mobile-nativo.md`](../docs/00-inicio-arquitectura-mobile-nativo.md)** (BASE: `.cursor/docs/00-inicio-arquitectura-mobile-nativo.md`)
-2. **[`docs/_base/01-mobile/native/README.md`](../docs/01-mobile/native/README.md)**
+1. **[`.cursor/docs/00-inicio-arquitectura-mobile-nativo.md`](../docs/00-inicio-arquitectura-mobile-nativo.md)**
+2. **[`.cursor/docs/01-mobile/native/README.md`](../docs/01-mobile/native/README.md)**
 3. Overlay **MONO** o **MULTI** según corresponda (`docs/00-Contexto/mobile-native/` en el paquete correcto)
 4. Si el repo también tiene web: [`00-inicio-arquitectura.md`](../docs/00-inicio-arquitectura.md) — **sin** reinterpretar mobile como Capacitor
+5. Enrutado desde humano/agente: **PARTE U** en `01-prompts-programados-dispatcher.md`. Perfil `fullstack-web-flutter`: ejecutar **antes** (o en fase 1) `scaffold-fullstack-inicio-proyecto.md` con backend propio.
 
 ## Invocación obligatoria
 

@@ -4,6 +4,11 @@ Referencia operativa de comandos por **objetivo** (Capacitor sobre `frontend/`).
 
 **Flutter nativo (`mobile/`):** comandos `flutter run`, `flutter build`, firma y CI en [`native/ci-firma-y-distribucion.md`](./native/ci-firma-y-distribucion.md) — **no** usar `npx cap sync` en `mobile/`.
 
+**Prompt productivo Android/iOS:** para generar builds release firmados,
+sin emuladores ni publicación automática, usar
+`.cursor/prompts/generar-build-mobile-productivo.md`. Android genera `.apk`
+(y opcionalmente `.aab`); iOS genera `.ipa`.
+
 **Estado PedidosWeb:** D1 v1 implementado (2026-06-30). Proyectos nativos en `frontend/android/` y `frontend/ios/`.
 
 **Norma:** `.cursor/rules/base/80-mobile/00-mobile-especificaciones-programacion.mdc`

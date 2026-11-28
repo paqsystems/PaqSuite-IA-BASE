@@ -7,7 +7,10 @@ alwaysApply: false
 
 # Testing — Flutter (`TR-MOB`)
 
-Dispatcher general: `51-testing.md`. **Playwright y Vitest son solo superficie web.**
+Dispatcher general: la Parte E de
+`.cursor/rules/00-arquitectura/01-prompts-programados-dispatcher.md`.
+`51-testing.md` es solo para WEB/CAPACITOR. **Playwright y Vitest son solo
+superficie web.**
 
 SoT: `.cursor/docs/01-mobile/native/testing-flutter.md`
 
@@ -16,7 +19,8 @@ SoT: `.cursor/docs/01-mobile/native/testing-flutter.md`
 1. **Unit/widget** (`flutter_test`) para lógica y UI tocada.
 2. **integration_test** cuando la TR cubra flujo usuario crítico (login, consulta MVP).
 3. Evidencia F1 en [matriz-verificacion-mobile.md](../../docs/01-mobile/native/templates/matriz-verificacion-mobile.md).
-4. No exigir `npm run test:all` ni specs Playwright para cerrar TR mobile.
+4. No exigir `npm run test:all`, Vitest ni specs Playwright para cerrar una
+   `TR-MOB`, aunque el repositorio también contenga `frontend/`.
 
 ## Capas
 

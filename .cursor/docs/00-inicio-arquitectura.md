@@ -4,7 +4,7 @@ Este documento sirve como **checklist y guía** para levantar un producto nuevo 
 
 No sustituye las reglas detalladas; enlaza a ellas para que el equipo las aplique en profundidad.
 
-**Punto de arranque operativo recomendado para proyecto nuevo:** invocar primero el prompt **`prompts/scaffold-fullstack-inicio-proyecto.md`** (en PaqSuite-IA-BASE: `.cursor/prompts/scaffold-fullstack-inicio-proyecto.md`), declarando explícitamente **`MONO`** o **`MULTI`**. Ese prompt debe ejecutarse usando este documento como **fuente normativa obligatoria**.
+**Punto de arranque operativo recomendado para proyecto nuevo:** declarar **perfil** (tabla abajo) + **`MONO`** o **`MULTI`** y usar la **PARTE U** del dispatcher (`.cursor/rules/00-arquitectura/01-prompts-programados-dispatcher.md`) para enrutar al prompt correcto. **Web / web+Capacitor / web+Flutter:** `scaffold-fullstack-inicio-proyecto.md` con este documento como normativa. **Solo Flutter:** `scaffold-mobile-nativo-inicio-proyecto.md` + `00-inicio-arquitectura-mobile-nativo.md` (no usar el fullstack por defecto).
 
 ### Perfiles de proyecto (web, Capacitor, Flutter)
 

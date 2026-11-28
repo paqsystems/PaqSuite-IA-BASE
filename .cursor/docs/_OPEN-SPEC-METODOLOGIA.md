@@ -52,12 +52,12 @@ En el dispatcher, el **núcleo** usa **A–F** en orden alfabético igual al de 
 | **B** | Generar **HU** a partir de un **SPEC** | `Generá la HU a partir del SPEC docs/05-open-spec/…` · `Derivá la historia de usuario alineada al SPEC-…` | Prompt **`prompts/openspec-02-HU-desde-SPEC.md`** · **Parte B** del dispatcher |
 | **C** | Generar **TR** a partir de **SPEC + HU** | `Generá el TR coherente con el SPEC … y la HU …` · `Aplicá el flujo Open-Spec→TR para la HU-…` | Prompt **`prompts/openspec-03-TR-desde-SPEC-y-HU.md`** · **Parte C** del dispatcher |
 | **D** | **Ejecutar** la TR (implementación) | `Ejecutá la TR …` (ruta bajo `docs/04-tareas/`) | Prompt **`openspec-04-Ejecucion-de-una-TR.md`** (o ruta equivalente) · **Parte D** del dispatcher |
-| **E** | **Tests** automatizados | `Ejecutá los tests` / `Corré los tests` | **Parte E** del dispatcher |
+| **E** | **Tests** por superficie | `Ejecutá los tests de la TR [ruta]` / `Corré los tests de la TR [ruta]` | Prompt `openspec-0E-tests-por-superficie.md` + **Parte E** del dispatcher |
 | **F** | **Verificar** implementación vs documentos (sin CLI) | `Verificá la implementación contra el TR docs/04-tareas/…` · `Ejecutá la verificación tipo OpenSpec para el TR-…` | Prompt **`prompts/openspec-05-verificar-implementacion.md`** · **Parte F** del dispatcher |
 
 Convención de nombres alineada al resto del método: `SPEC-xxx-…`, sufijos `-update`, `-update-01`, etc. (detalle en la regla de gobernanza cuando exista).
 
-**Nota:** **F** es complementaria de la **Parte E** (correr tests): **F** revisa alineación SPEC/HU/TR ↔ código; **E** ejecuta la suite automatizada.
+**Nota:** **F** es complementaria de la **Parte E** (correr tests): **F** revisa alineación SPEC/HU/TR ↔ código; **E** ejecuta la suite automatizada correspondiente a la superficie. Para `TR-MOB` se usan `flutter test` e `integration_test`; no Playwright.
 
 ### 4.2 Comandos del dispatcher que Open-Spec reutiliza (HU/TR y operación)
 
@@ -94,7 +94,9 @@ Orden recomendado (después de tener contexto en producto o ticket):
 3. **HU (Parte B):** **`openspec-02-HU-desde-SPEC.md`**. Referenciar el SPEC en la HU.
 4. **TR (Parte C):** **`openspec-03-TR-desde-SPEC-y-HU.md`**. Referenciar SPEC y HU en el TR.
 5. **Ejecutar la TR** (**Parte D** del dispatcher).
-6. **Tests (Parte E)** según el proyecto.
+6. **Tests (Parte E)** según `tipoTr`, `superficie`, `stackCliente` y
+   `directorioTrabajo` de la TR. Flutter usa `flutter test` /
+   `integration_test`; Web/Capacitor usa Vitest/Playwright.
 7. **Verificación documental (Parte F):** **`openspec-05-verificar-implementacion.md`** y contrastar código vs TR (y SPEC/HU si aplican).
 8. **Revisión / CC:** registrar hallazgos en el archivo de control correspondiente; **Estados** según `07-estado-hu-tr.md` (y **Especificado** cuando la regla lo formalice).
 

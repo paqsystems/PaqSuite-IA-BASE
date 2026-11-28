@@ -55,9 +55,18 @@ Podés partir de:
 3. Crear o actualizar **`docs/05-open-spec/<subcarpeta>/SPEC-XXX-slug.md`** (subcarpeta alineada a épica/HU del proyecto).
 4. Metadatos: **`Estado: Pendiente`** hasta cerrar alcance; completar criterios verificables, fuera de alcance, riesgos.
 5. Metadatos de **plataforma** (cuando aplique): `superficie`, `stackCliente`, `modalidad` (MONO/MULTI), `backend` (PROPIO/API_COMPARTIDA/EXTERNO), `repositorioPropietario`. Referencia: [`tipos-tr-y-superficies.md`](../docs/98-metodologia/tipos-tr-y-superficies.md).
-6. Mobile: **SPEC-001-22 / GEN-22** = Capacitor; **Flutter** = SPEC/capacidad **33** separada. HU mixta web+Flutter: dominio común + anexo [`anexo-spec-mobile.md`](../docs/01-mobile/native/templates/anexo-spec-mobile.md) si la presentación diverge.
-7. Enlazar HU/TR en metadatos **cuando** ya existan; si no, dejar campos preparados.
-8. Si la fuente es insuficiente, listar **preguntas abiertas** en el SPEC antes de cerrar.
+6. Mobile debe clasificarse antes de redactar el alcance:
+   - **SPEC-001-22 / GEN-22** = Capacitor (`CAPACITOR`, normalmente en `frontend/`).
+   - **Flutter / GEN-33** = mobile nativo (`MOBILE_NATIVE`, `FLUTTER`, normalmente en `mobile/`).
+   No usar «mobile» como clasificación suficiente. HU mixta web+Flutter:
+   dominio común + anexo [`anexo-spec-mobile.md`](../docs/01-mobile/native/templates/anexo-spec-mobile.md)
+   si la presentación diverge.
+7. Si el alcance es Flutter, completar `superficie: MOBILE_NATIVE`,
+   `stackCliente: FLUTTER`, backend (`PROPIO`/`API_COMPARTIDA`/`EXTERNO`) y
+   `repositorioPropietario`. Si el código no vive en `mobile/`, declarar
+   también `directorioTrabajo`.
+8. Enlazar HU/TR en metadatos **cuando** ya existan; si no, dejar campos preparados.
+9. Si la fuente es insuficiente, listar **preguntas abiertas** en el SPEC antes de cerrar.
 
 ---
 

@@ -31,7 +31,10 @@ Documentación de librerías externas (solo si la TR lo exige en el DoD de una t
 Tests (según superficie de la TR):
 - **`TR-BE` / backend:** PHPUnit (`php artisan test`) según TR.
 - **`TR-FE-WEB` / web o Capacitor en `frontend/`:** Vitest + Playwright E2E si la TR lo indica (`51-testing.md`, `50-playwright-testing-rules.md`). E2E: interacciones reales, `expect` visible, sin waits ciegos, `data-testid`.
-- **`TR-MOB` / `mobile/`:** `flutter test`, widget tests, `integration_test` según TR — **no** añadir Playwright/Vitest por defecto (`52-flutter-testing-rules.mdc`).
+- **`TR-MOB` / `MOBILE_NATIVE` / `FLUTTER`:** ejecutar desde
+  `directorioTrabajo` de la TR (`mobile/`, `apps/smoke-flutter/` u otra ruta)
+  `flutter test`, widget tests e `integration_test` según TR — **no** añadir
+  Playwright/Vitest por defecto (`52-flutter-testing-rules.mdc`).
 - **`TR-INT`:** tests de contrato o integración acordados en la TR (Postman, PHPUnit, `flutter test` con mocks HTTP).
 
 Seguridad y calidad:

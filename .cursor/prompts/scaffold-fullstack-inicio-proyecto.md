@@ -8,6 +8,30 @@ Este prompt **no sustituye** la guía base. **Toda decisión técnica, orden de 
 
 Antes de generar código, el asistente debe **leer ese archivo** y aplicar **literalmente** sus secciones **1–7** (y §8 como índice de referencias). Lo que sigue **ordena la ejecución** para un repositorio vacío o parcial y fija la **invocación** que la guía base exige.
 
+Dispatcher: **PARTE U** (`.cursor/rules/00-arquitectura/01-prompts-programados-dispatcher.md`) — enrutado de perfil web / mobile antes de scaffoldear.
+
+---
+
+## Perfiles — cuándo usar **este** prompt
+
+Este archivo aplica a **`web-fullstack`**, **`web-capacitor`** y **`fullstack-web-flutter`** (rama web). **No** es el punto de entrada para un cliente **solo Flutter**.
+
+| Perfil | ¿Este prompt? | Prompt / guía adicional |
+|--------|---------------|-------------------------|
+| `web-fullstack` | **Sí** (completo) | — |
+| `web-capacitor` | **Sí** + mobile en `frontend/` | [`01-mobile/README.md`](../docs/01-mobile/README.md) · GEN-22 |
+| `fullstack-web-flutter` | **Sí** (web) **y luego** mobile nativo | Tras §4.3, ejecutar [`scaffold-mobile-nativo-inicio-proyecto.md`](./scaffold-mobile-nativo-inicio-proyecto.md) con **backend PROPIO** |
+| `mobile-flutter` | **No** — detener y redirigir | Solo [`scaffold-mobile-nativo-inicio-proyecto.md`](./scaffold-mobile-nativo-inicio-proyecto.md) + [`00-inicio-arquitectura-mobile-nativo.md`](../docs/00-inicio-arquitectura-mobile-nativo.md) |
+
+| Concepto | Capacitor (GEN-22) | Flutter nativo (GEN-33 / TR-MOB) |
+|----------|-------------------|----------------------------------|
+| Carpeta | `frontend/` + `android/` / `ios/` | `mobile/` |
+| UI | DevExtreme web empaquetado | Widgets Flutter |
+| SDK npm | `@paqsuite/react-core` | Sin `react-core`; SDK Dart futuro / código host |
+| Marcar en create-app | «Mobile (Capacitor)» | **No** existe aún; scaffold por prompt |
+
+**Prohibido** interpretar «incluye mobile» como Flutter si el usuario no declaró **`mobile-flutter`** o **`fullstack-web-flutter`**. «Mobile» en `@paqsuite/create-app` = **Capacitor**.
+
 ---
 
 ## Invocación obligatoria (cierre del requisito §1 de la guía base)
@@ -17,14 +41,20 @@ La guía exige que **siempre** quede explícito si el objetivo es **MONO** o **M
 **El primer mensaje al usar este prompt debe incluir:**
 
 1. **Plataforma / producto** (nombre del repo o cliente).
-2. **`MONO` o `MULTI`** — mismos significados que en **§1** del documento base (no reinterpretar).
-3. **Slug `{proyecto}`** — identificador corto en minúsculas para hosts Vercel/Forge (ej. `tango`, `pedidosweb`). Obligatorio para persistir URLs de deploy.
-4. **Rutas del monorepo:** p. ej. `backend/` y `frontend/` en la raíz, salvo que el usuario indique otra convención.
+2. **Perfil de proyecto:** `web-fullstack` \| `web-capacitor` \| `fullstack-web-flutter` (si falta, asumir `web-fullstack` solo si el usuario pidió explícitamente web sin mobile; si menciona mobile sin perfil, **preguntar** Capacitor vs Flutter).
+3. **`MONO` o `MULTI`** — mismos significados que en **§1** del documento base (no reinterpretar).
+4. **Slug `{proyecto}`** — identificador corto en minúsculas para hosts Vercel/Forge (ej. `tango`, `pedidosweb`). Obligatorio para persistir URLs de deploy cuando exista `backend/` + `frontend/` desplegable.
+5. **Rutas del monorepo:** p. ej. `backend/` y `frontend/` en la raíz, salvo que el usuario indique otra convención.
 
 **Si falta el modo, el asistente no debe scaffoldear:** pedir **MONO**, **MULTI** o **FRAMEWORK** al usuario.  
+**Si el usuario pide perfil `mobile-flutter` sin web:** **no** continuar con este prompt; aplicar **PARTE U** del dispatcher y `scaffold-mobile-nativo-inicio-proyecto.md`.
 **Si falta `{proyecto}` en producto MONO/MULTI desplegable:** pedirlo antes de cerrar el scaffold (ver bloque URLs abajo).
 
-*Ejemplo:* «Plataforma: *PaqSuite-IA-Partes-Atencion*. Modo: **MONO**. Slug `{proyecto}`: **partesatencion**. Carpetas: `backend/` + `frontend/`.»
+*Ejemplo web:* «Plataforma: *PaqSuite-IA-Partes-Atencion*. Perfil: **web-fullstack**. Modo: **MONO**. Slug `{proyecto}`: **partesatencion**. Carpetas: `backend/` + `frontend/`.»
+
+*Ejemplo web + Capacitor:* «Perfil: **web-capacitor**. … Incluir Capacitor en `frontend/` (`@paqsuite/create-app` o `capacitor.config` según runbook).»
+
+*Ejemplo web + Flutter:* «Perfil: **fullstack-web-flutter**. … Tras scaffold web, carpeta `mobile/` con backend **PROPIO**.»
 
 ### Variables de plataforma (obligatorias en todo producto nuevo)
 
@@ -116,7 +146,8 @@ El scaffold no debe crear ni modificar esos recursos externos automáticamente. 
 | Frontend | **React 18** + **Vite 5** + **TypeScript**; proxy típico **`/api`** al backend |
 | UI | **DevExtreme** + **devextreme-react**; `VITE_DEVEXTREME_LICENSE`; release con **`npm run build:release`** |
 | i18n | **i18next** / **react-i18next** |
-| Mobile (opcional) | **Capacitor**; `docs/mobile/README.md` si existe |
+| Mobile web empaquetado | **Capacitor** en `frontend/` — perfil `web-capacitor`; ver `docs/01-mobile/README.md` |
+| Mobile nativo | **Flutter** en `mobile/` — **no** por este bloque solo; perfil `fullstack-web-flutter` + prompt mobile nativo |
 | Tests backend | **PHPUnit** (integración API + BD) |
 | Tests frontend | **Vitest** + **Playwright**; unitarios en `src/`; E2E en **`tests/e2e/`** |
 | Versión | Archivo **`VERSION`** en la raíz → **`VITE_APP_VERSION`** en Vite (**`docs/06-operacion/deploy-infraestructura.md`**) |
@@ -152,7 +183,17 @@ Antes de generar backend/frontend (§4.2–4.3), el asistente debe **incluir en 
 
 **4.3 Frontend:** **primero** dependencia **`@paqsuite/react-core`**; estructura **`src/app`**, `layouts`, `pages`, `features`, `services`, **`shared`**: **`docs/01-arquitectura/ui/02-frontend-folder-structure.md`**; **login / shell / menú / i18n / grillas de proceso** desde exports GEN (regla **19**), no pantallas base propias; shell **`01_MainLayout_PostLogin_Specification.md`** solo como especificación de zonas si hace falta (**MULTI:** tema/selector GEN-05); HTTP centralizado del SDK (**MULTI:** header compañía); rutas protegidas; DevExtreme según normas + **`ProcessDataGrid`** / layouts GEN-11.
 
-**4.4 Calidad:** **`.cursor/rules/12-testing.md`**; al cerrar tareas frontend: **`npm run test:all`** en `frontend/`; **CI** con plantilla [`docs/_base/00-github-actions-ci-scaffold.md`](../docs/00-github-actions-ci-scaffold.md); CD y env según **`docs/06-operacion/deploy-infraestructura.md`**.
+**4.3b — Superficie mobile (según perfil declarado)**
+
+| Perfil | Acciones en este scaffold (además de web) |
+|--------|-------------------------------------------|
+| `web-fullstack` | Sin mobile; no crear `mobile/` ni Capacitor salvo pedido explícito posterior. |
+| `web-capacitor` | Tras §4.3: `capacitor.config.ts` en `frontend/` (o generación vía `@paqsuite/create-app` con capacidad **Mobile (Capacitor)**); `PAQSUITE_MOBILE_ENABLED` / `VITE_CAPABILITY_MOBILE` en `.env.example`; documentar [`01-mobile/README.md`](../docs/01-mobile/README.md); exclusiones y kardex según regla **80-mobile**; **no** crear `mobile/` Flutter. |
+| `fullstack-web-flutter` | Completar **§4.2–4.3** (backend + frontend web). **Después**, en la misma sesión o como fase explícita, ejecutar **`scaffold-mobile-nativo-inicio-proyecto.md`** con perfil `fullstack-web-flutter`, **backend PROPIO**, misma modalidad MONO/MULTI. Compartir OpenAPI del host; **no** duplicar API Laravel en `mobile/`. Incluir en CI job opcional `mobile-flutter` (`00-github-actions-ci-scaffold.md`). |
+
+Referencias Flutter: [`07-instalacion-flutter-sdk-windows.md`](../docs/01-mobile/07-instalacion-flutter-sdk-windows.md) · piloto `apps/smoke-flutter/` (Framework) como referencia de comportamiento, no copiar repo entero.
+
+**4.4 Calidad:** **`.cursor/rules/12-testing.md`**; al cerrar tareas frontend: **`npm run test:all`** en `frontend/`; **CI** con plantilla [`docs/_base/00-github-actions-ci-scaffold.md`](../docs/00-github-actions-ci-scaffold.md); CD y env según **`docs/06-operacion/deploy-infraestructura.md`**; si hay `mobile/`, **`flutter test`** y matriz F1 cuando corresponda (`52-flutter-testing-rules.mdc`).
 
 ### Aplicar **§5 — Reglas esenciales** (portar o respetar referencias del documento base)
 
@@ -245,6 +286,8 @@ Condiciones:
 
 Si el mensaje inicial **no** incluye `MONO`, `MULTI` o `FRAMEWORK`, el asistente debe **detenerse y pedir esa definición antes de scaffoldear**.
 
+Si el mensaje pide **solo app Flutter** (sin `backend/` ni `frontend/` obligatorios) o perfil **`mobile-flutter`**, **no** usar este prompt: derivar a **PARTE U** + `scaffold-mobile-nativo-inicio-proyecto.md`.
+
 ### Opción 4 — FRAMEWORK (SDK)
 
 ```md
@@ -256,6 +299,39 @@ Carpetas: packages/php y packages/js
 
 Seguí `docs/10-overrides-framework/prompts/scaffold-framework-sdk.md`.
 Verificá symlinks; no los crees. No hagas commit ni push.
+```
+
+### Opción 5 — MONO + web-capacitor
+
+```md
+Usá `docs/_base/00-inicio-arquitectura.md` como fuente normativa obligatoria.
+
+Plataforma: PaqSuite-IA-<NOMBRE-PROYECTO>
+Perfil: web-capacitor
+Modo: MONO
+Slug {proyecto}: <slug>
+Carpetas: backend/ y frontend/
+
+Scaffoldear como Opción 1 y además §4.3b web-capacitor (Capacitor en frontend/, no carpeta mobile/).
+No hagas commit ni push.
+```
+
+### Opción 6 — MONO/MULTI + fullstack-web-flutter
+
+```md
+Usá `docs/_base/00-inicio-arquitectura.md` y, para mobile/, `scaffold-mobile-nativo-inicio-proyecto.md`.
+
+Plataforma: <repo>
+Perfil: fullstack-web-flutter
+Modo: MONO | MULTI
+Slug {proyecto}: <slug> (Vercel/Forge web)
+Backend: PROPIO (compartido web + Flutter)
+
+Fase 1: scaffold web (secciones 1–7 de 00-inicio-arquitectura) — backend + frontend.
+Fase 2: scaffold mobile nativo (misma modalidad; envelope/headers alineados a config/paqsuite.php).
+
+CI: plantilla web + job opcional mobile-flutter.
+No hagas commit ni push.
 ```
 
 ---
@@ -270,4 +346,4 @@ Verificá symlinks; no los crees. No hagas commit ni push.
 
 ---
 
-*Uso: invocar con **plataforma + MONO|MULTI + rutas**; el asistente implementa primero la herencia por symlinks (**§4.0** / **`docs/_base/symlinks_paqsuite_ia.md`**) y luego el stack y el orden del documento **`docs/_base/00-inicio-arquitectura.md`**.*
+*Uso: invocar con **plataforma + perfil (web-fullstack \| web-capacitor \| fullstack-web-flutter) + MONO|MULTI + rutas**; el asistente implementa primero la herencia por symlinks (**§4.0** / **`docs/_base/symlinks_paqsuite_ia.md`**) y luego el stack y el orden del documento **`docs/_base/00-inicio-arquitectura.md`**. Cliente **solo Flutter** → **PARTE U**, no este archivo.*
