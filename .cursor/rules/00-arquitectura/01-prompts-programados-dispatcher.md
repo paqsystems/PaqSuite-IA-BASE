@@ -1382,6 +1382,69 @@ Si el usuario escribe en un mismo mensaje ambas frases (por ejemplo: **Iniciá e
 
 ---
 
+## PARTE V — Generar builds productivos Android/iOS
+
+### Prompt
+
+Usar:
+
+```text
+.cursor/prompts/generar-build-mobile-productivo.md
+```
+
+Invocación recomendada:
+
+```text
+Generá los builds productivos Android e iOS del proyecto [RUTA_PROYECTO].
+Perfil: [mobile-flutter | web-capacitor | fullstack-web-flutter].
+Leé y actualizá `VERSION-MOBILE` en la raíz del host.
+Si no se informa una versión, tomá `version` de `VERSION-MOBILE`.
+Incrementá los build numbers de Android/iOS según corresponda.
+Generá APK Android y IPA iOS.
+Al finalizar informá la carpeta y el nombre exacto de cada artefacto.
+```
+
+### Alcance
+
+- Genera builds **release/productivos firmados**, no debug.
+- Android: `.apk`; `.aab` solo si también se solicita el artefacto para
+  Google Play.
+- iOS: `.ipa`.
+- No inicia emuladores ni simuladores.
+- No publica automáticamente en Play Store, TestFlight ni App Store.
+- Debe informar la ruta absoluta y el nombre exacto de cada archivo generado.
+
+### Reglas de plataforma
+
+- Flutter nativo: usar `flutter build apk --release` y, en macOS con firma,
+  `flutter build ipa --release`.
+- Capacitor: ejecutar el build web productivo, `cap sync` y Gradle release;
+  iOS requiere Xcode/macOS o CI macOS.
+- En Windows se puede generar Android si la firma está configurada, pero no se
+  debe afirmar que se generó un `.ipa` firmado.
+- Si faltan certificados, perfiles, keystore o secretos de firma, detener la
+  plataforma afectada e informar el bloqueo.
+- Cada host que genere builds móviles debe tener un archivo
+  `VERSION-MOBILE` en su raíz. El archivo es la fuente persistente de versión
+  y numeración de builds del host; no se debe leer ni actualizar el archivo de
+  BASE o Framework.
+- `VERSION-MOBILE` debe conservar, como mínimo, `version`,
+  `androidBuildNumber` e `iosBuildNumber`. Android usa `version` +
+  `androidBuildNumber`; iOS usa `version` + `iosBuildNumber`.
+- Antes de construir, leer y validar los valores. Si el archivo no existe,
+  detenerse e informar el bloqueo; no crear valores implícitos durante el
+  build.
+- Actualizar el número de build en `VERSION-MOBILE` únicamente después de
+  verificar que la plataforma correspondiente fue generada correctamente.
+  Android e iOS pueden avanzar de forma independiente.
+- No ejecutar dos builds productivos concurrentes del mismo host con el mismo
+  `VERSION-MOBILE`; si existe riesgo de concurrencia, detenerse e informar.
+
+El prompt completo define prerrequisitos, comandos, verificación, nombres,
+carpetas, tamaño, hash y formato obligatorio de cierre.
+
+---
+
 ## Prompts para Mobile Nativo
 
 Este capítulo es obligatorio cuando el alcance usa **Flutter nativo**. Su
@@ -1422,6 +1485,46 @@ Antes de scaffoldear deben estar definidos:
 - backend: `PROPIO`, `API_COMPARTIDA` o `EXTERNO`;
 - proveedor y OpenAPI si la API es externa;
 - plataformas objetivo: Android/iOS, salvo excepción documentada.
+
+### 2.1. Branding obligatorio del host Flutter
+
+En cada host Flutter nativo, el scaffold debe instalar el recurso corporativo
+base y dejar configurada su regeneración. No tratar el icono como un detalle
+manual posterior:
+
+1. Resolver la raíz local de `PaqSuite-IA-BASE` y copiar
+   `<BASE_ROOT>/.cursor/assets/mobile/app_icon.png` a
+   `<host>/Mobile/assets/icon/app_icon.png`. Ese archivo debe tratarse como el
+   logo de la aplicación, no como un recurso opcional. Si el host ya usa
+   `mobile/` por compatibilidad histórica, conservar esa carpeta y usar
+   `<host>/mobile/assets/icon/app_icon.png`.
+2. Agregar `flutter_launcher_icons: ^0.14.4` en `dev_dependencies`.
+3. Agregar en `Mobile/pubspec.yaml`:
+
+```yaml
+flutter_launcher_icons:
+  android: launcher_icon
+  ios: true
+  image_path: assets/icon/app_icon.png
+  min_sdk_android: 21
+  remove_alpha_ios: true
+```
+
+4. Ejecutar desde `Mobile/`:
+
+```powershell
+flutter pub get
+dart run flutter_launcher_icons
+```
+
+5. Verificar los recursos generados en Android e iOS, confirmar que el APK/IPA
+   usa ese archivo como logo de la aplicación y documentar en el README del
+   host el origen, la ruta y el comando de regeneración.
+
+El host puede usar otro branding aprobado, pero debe conservar el formato
+cuadrado 1024 × 1024 px, la ruta `Mobile/assets/icon/app_icon.png` (o la
+equivalente histórica `mobile/assets/icon/app_icon.png`) y la misma
+configuración para que el build y la evidencia SDD sean reproducibles.
 
 En `fullstack-web-flutter`, ejecutar primero el scaffold web y después el
 prompt nativo. No crear Flutter automáticamente ante la palabra genérica
@@ -1598,50 +1701,3 @@ si tipoTr == MIXTA
 si faltan metadatos o directorio
   detenerse y pedir/corregir la TR
 ```
-
----
-
-## PARTE V — Generar builds productivos Android/iOS
-
-### Prompt
-
-Usar:
-
-```text
-.cursor/prompts/generar-build-mobile-productivo.md
-```
-
-Invocación recomendada:
-
-```text
-Generá los builds productivos Android e iOS del proyecto [RUTA_PROYECTO].
-Perfil: [mobile-flutter | web-capacitor | fullstack-web-flutter].
-Versión: [VERSION].
-Build number: [BUILD_NUMBER].
-Generá APK Android y IPA iOS.
-Al finalizar informá la carpeta y el nombre exacto de cada artefacto.
-```
-
-### Alcance
-
-- Genera builds **release/productivos firmados**, no debug.
-- Android: `.apk`; `.aab` solo si también se solicita el artefacto para
-  Google Play.
-- iOS: `.ipa`.
-- No inicia emuladores ni simuladores.
-- No publica automáticamente en Play Store, TestFlight ni App Store.
-- Debe informar la ruta absoluta y el nombre exacto de cada archivo generado.
-
-### Reglas de plataforma
-
-- Flutter nativo: usar `flutter build apk --release` y, en macOS con firma,
-  `flutter build ipa --release`.
-- Capacitor: ejecutar el build web productivo, `cap sync` y Gradle release;
-  iOS requiere Xcode/macOS o CI macOS.
-- En Windows se puede generar Android si la firma está configurada, pero no se
-  debe afirmar que se generó un `.ipa` firmado.
-- Si faltan certificados, perfiles, keystore o secretos de firma, detener la
-  plataforma afectada e informar el bloqueo.
-
-El prompt completo define prerrequisitos, comandos, verificación, nombres,
-carpetas, tamaño, hash y formato obligatorio de cierre.

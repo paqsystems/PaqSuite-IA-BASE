@@ -18,14 +18,13 @@ Store.
 ```text
 Generá los builds productivos Android e iOS del proyecto [RUTA_PROYECTO].
 Perfil: [mobile-flutter | web-capacitor | fullstack-web-flutter].
-Versión: [VERSION].
-Build number: [BUILD_NUMBER].
+Usá y actualizá `VERSION-MOBILE` en la raíz del host.
 Generá APK Android y IPA iOS.
 Al finalizar informá la carpeta y el nombre exacto de cada artefacto.
 ```
 
-Si falta la ruta, el perfil, la versión, el número de build o el objetivo de
-distribución, solicitar esos datos antes de ejecutar.
+Si falta la ruta, el perfil o el objetivo de distribución, solicitar esos
+datos antes de ejecutar.
 
 ## Reglas obligatorias
 
@@ -52,6 +51,31 @@ distribución, solicitar esos datos antes de ejecutar.
    - versión/build;
    - estado de firma;
    - hash SHA-256 si está disponible.
+9. Resolver la versión y los números de build desde `VERSION-MOBILE`, ubicado
+   en la raíz de `[RUTA_PROYECTO]`. Nunca usar el archivo de BASE, Framework u
+   otro host.
+10. `VERSION-MOBILE` debe tener como mínimo este formato:
+
+```text
+version=1.0.0
+androidBuildNumber=1
+iosBuildNumber=1
+```
+
+11. Leer y validar el archivo antes de construir. Si no existe, está mal
+    formado o alguno de sus valores no es válido, detenerse e informar el
+    bloqueo; no inventar valores durante el build.
+12. Android usa `version` como `versionName` y `androidBuildNumber` como
+    `versionCode`. iOS usa `version` como `MARKETING_VERSION` e
+    `iosBuildNumber` como `CURRENT_PROJECT_VERSION`.
+13. Incrementar de forma independiente el número de build de cada plataforma
+    que se genere. No reutilizar un número ya consumido.
+14. Persistir el nuevo número en `VERSION-MOBILE` únicamente después de
+    verificar que la plataforma correspondiente fue generada correctamente.
+    Si Android falla, no actualizar `androidBuildNumber`; lo mismo aplica a
+    iOS.
+15. No ejecutar dos builds productivos concurrentes del mismo host con el
+    mismo `VERSION-MOBILE`. Ante riesgo de concurrencia, detenerse e informar.
 
 ## Prerrequisitos
 
@@ -95,8 +119,7 @@ flutter pub get
 flutter analyze
 ```
 
-3. Actualizar versión/build según la convención del proyecto, sin modificar
-   archivos fuera del alcance.
+3. Resolver `version` y `androidBuildNumber` desde `VERSION-MOBILE`.
 4. Generar Android:
 
 ```powershell
@@ -109,7 +132,8 @@ Si el canal requiere Google Play y fue solicitado:
 flutter build appbundle --release
 ```
 
-5. En macOS con firma iOS configurada, generar:
+5. En macOS con firma iOS configurada, resolver `version` e
+   `iosBuildNumber` desde `VERSION-MOBILE` y generar:
 
 ```bash
 flutter build ipa --release
@@ -131,7 +155,9 @@ Aplicar cuando el perfil sea `web-capacitor` o la aplicación use
 
 1. Resolver `frontend/` y verificar Node, npm, Android SDK y configuración de
    firma.
-2. Generar el frontend productivo según el script del proyecto:
+2. Resolver `version` y los números de build aplicables desde
+   `VERSION-MOBILE` antes de sincronizar las plataformas.
+3. Generar el frontend productivo según el script del proyecto:
 
 ```powershell
 cd frontend
@@ -140,7 +166,8 @@ npx cap sync android
 npx cap sync ios
 ```
 
-3. Generar Android release desde `frontend/android/`:
+4. Generar Android release desde `frontend/android/`, usando `version` y
+   `androidBuildNumber`:
 
 ```powershell
 cd android
@@ -153,10 +180,11 @@ Si el canal Google Play requiere AAB y fue solicitado:
 .\gradlew bundleRelease
 ```
 
-4. Para iOS, continuar únicamente en macOS/Xcode o CI macOS con firma
+5. Para iOS, continuar únicamente en macOS/Xcode o CI macOS con firma
    configurada. Archivar y exportar la aplicación como distribución, no como
-   desarrollo. El resultado esperado es un `.ipa`.
-5. Localizar y verificar los artefactos. Rutas habituales, sujetas a
+   desarrollo. Usar `version` e `iosBuildNumber` de `VERSION-MOBILE`; el
+   resultado esperado es un `.ipa`.
+6. Localizar y verificar los artefactos. Rutas habituales, sujetas a
    comprobación:
 
 ```text
@@ -191,6 +219,9 @@ iOS
 - SHA-256: [hash o N/A]
 
 Publicación en tiendas: no realizada por este prompt.
+VERSION-MOBILE: [ruta absoluta]
+Valores utilizados: version=[versión], androidBuildNumber=[número o N/A],
+iosBuildNumber=[número o N/A]
 Pendientes/bloqueos: [detalle o "ninguno"]
 ```
 

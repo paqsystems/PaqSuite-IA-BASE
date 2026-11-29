@@ -36,6 +36,69 @@ Hasta aprobación e implementación de SPEC Framework 33:
 - `test/` + un `integration_test` mínimo
 - **No** crear `backend/` ni `frontend/` si perfil = `mobile-flutter` y backend es externo
 
+## Identidad visual e icono de la aplicación
+
+Todo scaffold `mobile-flutter` debe instalar el logo de la aplicación,
+corporativo y común a todos los hosts, desde el repositorio BASE:
+
+1. Copiar:
+
+```text
+<BASE_ROOT>/.cursor/assets/mobile/app_icon.png
+```
+
+a:
+
+```text
+<host>/Mobile/assets/icon/app_icon.png
+```
+
+El archivo base es el **logo de la aplicación**: un PNG cuadrado de
+1024 × 1024 px, sin texto de marca, preparado para launcher Android/iOS. No
+reemplazarlo por el icono por defecto de Flutter ni por un logotipo con texto
+pequeño.
+
+`<BASE_ROOT>` es la raíz local de `PaqSuite-IA-BASE`; resolverla antes de
+copiar. El recurso no pertenece a un producto concreto y no debe quedar
+almacenado únicamente dentro de un host.
+
+2. Agregar en `Mobile/pubspec.yaml`:
+
+```yaml
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: launcher_icon
+  ios: true
+  image_path: assets/icon/app_icon.png
+  min_sdk_android: 21
+  remove_alpha_ios: true
+```
+
+Si `dev_dependencies` ya existe, incorporar solo la dependencia sin duplicar
+la sección.
+
+3. Generar los recursos nativos después de `flutter pub get`:
+
+```powershell
+cd Mobile
+dart run flutter_launcher_icons
+```
+
+4. Confirmar antes del cierre que fueron reemplazados los recursos de
+`android/app/src/main/res/mipmap-*` y de
+`ios/Runner/Assets.xcassets/AppIcon.appiconset/`, y que el APK/IPA no conserva
+el icono de Flutter.
+
+El scaffold debe dejar documentados el origen del archivo, la ruta copiada y
+el comando de regeneración. Si el host tiene branding propio aprobado, ese
+archivo puede reemplazar al base, pero debe conservar las mismas dimensiones,
+la ruta `Mobile/assets/icon/app_icon.png` y la configuración para que el
+proceso SDD no cambie. Si el host existente usa `mobile/` por compatibilidad
+histórica, conservar esa carpeta y aplicar el destino equivalente
+`mobile/assets/icon/app_icon.png`.
+
 ## Compatibilidad con generador futuro
 
 Perfiles previstos en `@paqsuite/create-app`:

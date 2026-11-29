@@ -1,0 +1,20 @@
+{
+	"folders": [
+		{
+			"path": "../../.."
+		},
+		{
+			"path": "../../../../PaqSuite-IA-MONO"
+		},
+		{
+			"path": "../../../../PaqSuite-IA-MULTI"
+		},
+		{
+			"path": "../../../../PaqSuite-IA-FRAMEWORK"
+		},
+		{
+			"path": "../../../../PaqSuite-IA-Partes-Atencion"
+		}
+	],
+	"settings": {}
+}
