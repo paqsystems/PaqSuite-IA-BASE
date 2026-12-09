@@ -1,0 +1,61 @@
+---
+description: >-
+  Contrato transversal del footer del Shell SDK: el Framework renderiza la UI
+  y cada host entrega contexto canónico de tenant, instalación, sesión y versión.
+alwaysApply: true
+---
+
+# Host — contrato del footer del Shell SDK
+
+Aplica a todo host que consuma `@paqsuite/react-core` y `paqsuite/laravel-core`.
+
+## Responsabilidades
+
+- **Framework:** renderizar el footer, su layout, estilos, separadores, i18n y
+  comportamiento responsive.
+- **Host:** entregar únicamente datos canónicos del contexto activo.
+- **Prohibido:** crear `ShellFooter`, CSS o markup alternativo en cada host.
+
+## Datos mínimos
+
+El wrapper host debe alimentar el contrato común del SDK con:
+
+| Dato | Semántica |
+|---|---|
+| `empresa` | Código visible del tenant/instalación activa, por ejemplo `DEV`. |
+| `cliente` | Nombre visible de la empresa/instalación, obtenido del backend o del catálogo canónico; no es el código tenant. |
+| `user` | Nombre visible de la sesión autenticada. |
+| `version` | Versión de la aplicación host. |
+
+`empresa` y `cliente` son campos distintos y ambos son obligatorios cuando el
+SDK los exige. Nunca asignar el mismo tenant a los dos campos.
+
+## Fuente de datos
+
+- El backend debe exponer el nombre visible de la instalación mediante el
+  contrato común de sesión/tenancy (`installationName` o equivalente).
+- El host no debe hardcodear nombres como `PaqSuite Develop` ni reutilizar el
+  nombre del usuario para completar `cliente`.
+- El Framework debe definir y documentar la semántica de cada prop; el host
+  solo adapta el contexto recibido al contrato.
+
+## Anti-patrones
+
+```tsx
+// Incorrecto: duplica el tenant y produce un footer como "DEV DEV ...".
+footer={{ empresa: tenant, cliente: tenant, user, version }}
+```
+
+```tsx
+// Correcto: código tenant y nombre visible son fuentes distintas.
+footer={{ empresa: tenantCode, cliente: installationName, user, version }}
+```
+
+## Checklist
+
+- [ ] Footer renderizado exclusivamente por `ShellLayout` del SDK.
+- [ ] `empresa` = código tenant.
+- [ ] `cliente` = nombre de instalación/empresa desde backend o catálogo canónico.
+- [ ] `user` y `version` provistos por el host.
+- [ ] Sin footer fork ni CSS local equivalente.
+- [ ] Smoke: tenant, empresa visible, sesión y versión no se duplican.

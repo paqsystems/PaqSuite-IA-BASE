@@ -1,0 +1,89 @@
+---
+description: UI profesional — cómo se confecciona una pantalla o bloque nuevo (tipografía, tokens, clases)
+alwaysApply: true
+---
+
+# UI profesional PaqSuite — confección de diseños nuevos
+
+Aplica a **todo host** que consuma `@paqsuite/react-core` y al monorepo **PaqSuite-IA-FRAMEWORK**.
+
+SoT de catálogo (24 apariencias, booleanos, paneles IA, shell): `PaqSuite-IA-FRAMEWORK` → `docs/02-producto/ui-professional/00-normas-confeccion-ui-profesional.md`.  
+Referencia visual: `docs/02-producto/ui-professional/PaqSuite · Prototipo navegable.html`.  
+Esta regla es el contrato operativo. Un bloque nuevo se arma con lo que está abajo; el catálogo largo sigue en las normas.
+
+## SDD
+
+Antes de código de UI profesional: **SPEC → HU → TR → C1 → D1 → D**.  
+SPEC: `docs/05-open-spec/updates/001-Generalidades/SPEC-001-ui-profesional-paqsuite.md`.  
+No ejecutar las fases 1–6 de `INSTRUCCIONES_CURSOR_FRAMEWORK.md` sin TR **Especificado** y plan D1.  
+Cambio visual **una vez en el SDK**; el host adopta el export (reglas **19**, **44**).
+
+## Tipografía (MUST)
+
+Familias, normas §3.1 y prototipo:
+
+| Uso | Token | Familia | Peso |
+|-----|--------|---------|------|
+| Cuerpo | `--ps-font-body` | IBM Plex Sans | 400 (etiquetas 500) |
+| Display | `--ps-font-display` | Space Grotesk | 600 |
+| Tamaño | `--ps-font` | el de la densidad activa (`compacto` 12 / `estandar` 13 / `amplio` 15) | — |
+
+Interlineado de cuerpo: `1.45`. Color de cuerpo: `--ps-text`.
+
+El prototipo declara `--ps-font-body` en `body`, y el resto hereda. **El shell del producto no.** Un bloque HTML nuevo hereda la fuente del navegador (Segoe UI) si nadie se la asigna. La grilla y los `.dx-widget` ya la tienen; un kardex, un panel, una tarjeta o una lista armados con `div` no.
+
+**Todo wrapper nuevo** (clase propia o bloque que no sea `.dx-widget` y que no viva dentro de `.ps-app` / `.ps-login`) declara:
+
+```css
+font-family: var(--ps-font-body);
+font-size: var(--ps-font);
+line-height: 1.45;
+color: var(--ps-text);
+```
+
+Si el bloque usa una clase del SDK que ya fija esas propiedades (`.ps-app`, `.ps-login`, `.ps-kpi` dentro de un ancestro con cuerpo), no se redeclara.
+
+**Display** (`font-family: var(--ps-font-display); font-weight: 600`) solo en:
+
+- títulos `h1` / `h2` / `h3` de página, tarjeta y panel;
+- valor de KPI (`.ps-kpi-value`, tamaño `calc(var(--ps-font) * 2)`);
+- marca del sidebar, título del topbar, títulos de login;
+- total destacado (`.ps-totals .is-total b`).
+
+El cuerpo del ancestro **no** convierte solo al título: el nodo display declara la familia, con clase propia. Un `h2` pelado no alcanza: DevExtreme (`.dx-theme-generic-typography h2`) le pone 28 px y peso 400, y Space Grotesk no tiene ese peso, así que el texto cae a Segoe UI. Etiquetas de KPI, notas, línea de proceso, listas, metadatos y `.ps-section-label` quedan en cuerpo.
+
+`.ps-section-label` mantiene `11.5px`, mayúsculas y `--ps-muted` (ya está en `paqsuite-framework.css`). No se le cambia el tamaño.
+
+Controles DevExtreme reciben el cuerpo por `[data-ps-theme] .dx-widget`. **Prohibido** `font-family` en `.dx-icon` (icon font de DevExtreme).
+
+Fuentes **self-hosted** con el SDK. Prohibido Google Fonts.
+
+## Color, tamaño y densidad
+
+- Color, borde, fondo, radio y sombra: solo variables `--ps-*` de `paqsuite-tokens.css`. Prohibido hex en host y en componentes nuevos.
+- Alturas: `--ps-row-h`, `--ps-ctrl-h`, `--ps-pad`. Prohibido `font-size` o alturas fijas que ignoren la densidad.
+- Paleta (`data-ps-theme`) y densidad (`data-ps-density`) son ejes independientes. Apariencia por empresa, una sola función SDK (`applyPsAppearance` o el nombre de la TR). Prohibido ítem «Apariencia…» en el menú avatar.
+
+## Cómo se arma el bloque
+
+1. Buscar en `paqsuite-framework.css` la clase que ya existe (`.ps-kpis`, `.ps-kpi`, `.ps-pill`, `.ps-card`, `.ps-page-head`, `.ps-section-label`, `.ps-drawer-*`) y usarla.
+2. Controles interactivos: **100 % DevExtreme** (GEN-01). El markup `ps-*` es estructural.
+3. Grilla de proceso: `ProcessDataGrid`. Booleanos en el SDK, sin `cellTemplate` local de Sí/No.
+4. Título de proceso: `resolveMenuCaption` o `t()` (regla **42**). Prohibido `<h1>` fijo en español.
+5. Textos nuevos: 5 locales (`es`, `en`, `pt`, `fr`, `it`) y `data-testid` estable (regla **41**).
+6. Error de guardado en Popup: dentro del modal (regla **36**).
+7. Mobile: evaluar `isNativeApp()` (regla **80**). Consultas en kardex; sin pivot, Excel, admin ni `openInNewTab`.
+
+## Checklist de un bloque nuevo
+
+- [ ] El wrapper declara `--ps-font-body` (o hereda de `.ps-app` / `.ps-login` / `.dx-widget`).
+- [ ] Títulos y valor de KPI declaran `--ps-font-display`.
+- [ ] Etiquetas, notas y listas quedan en cuerpo.
+- [ ] Sin hex y sin `px` de fuente o alto fuera de los tokens.
+- [ ] Clase `ps-*` reutilizada antes de inventar otra.
+- [ ] Controles DX, i18n en 5 locales, `data-testid`.
+- [ ] Sin cambio de API, SP, permisos ni contrato de IA.
+
+## Prohibido
+
+Cambiar lógica de negocio, APIs, SP o contratos de IA bajo el nombre de «UI profesional». Copiar `paqsuite-framework.css` al host. Dejar un bloque HTML nuevo sin familia tipográfica.

@@ -283,4 +283,18 @@ En implementación concreta, mantener nombres de clase del producto (`loginPage`
 
 ---
 
-*Última actualización: 2026-06-01 — extraído de PedidosWeb MVP (auth + shell + tema DX).*
+## 9. Épica UI profesional (2026+)
+
+El rediseño con tokens **`--ps-*`**, shell **`ps-*`** y selector de apariencias por tarjetas se norma en el Framework (SDD obligatorio):
+
+- Índice: `PaqSuite-IA-FRAMEWORK` → `docs/02-producto/ui-professional/README.md`
+- **Normas para pantallas nuevas:** `docs/02-producto/ui-professional/00-normas-confeccion-ui-profesional.md`
+- SPEC: `docs/05-open-spec/updates/001-Generalidades/SPEC-001-ui-profesional-paqsuite.md`
+
+Regla Cursor: `.cursor/rules/20-frontend/47-ui-profesional-paqsuite.mdc`.
+
+Hasta adoptar el pin SDK de la épica, este documento (§1–8) sigue describiendo el modelo **PedidosWeb / `--app-shell-*` / `--pq-*`**; la convivencia y el corte se definen en A1 del SPEC UI profesional.
+
+---
+
+*Última actualización: 2026-06-01 — extraído de PedidosWeb MVP (auth + shell + tema DX). §9 UI profesional: 2026-12-07.*
