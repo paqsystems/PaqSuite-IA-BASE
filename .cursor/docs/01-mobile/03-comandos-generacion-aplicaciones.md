@@ -213,6 +213,8 @@ jobs:
 
 **Requisitos previos (humanos):** cuenta Play Console, ficha de app, política de privacidad, keystore / Play App Signing.
 
+Al armar la publicación (cuando estén abonadas Play Console y Apple Developer), releer [`avisos-tienda/2026-12-09-google-play-personalizacion-historial.md`](./avisos-tienda/2026-12-09-google-play-personalizacion-historial.md). La Personalización de Play y el Historial de Play son parámetros de la Cuenta de Google (transición 15/12/2026). No suman un paso de ficha ni un cambio de la app, y no se copian a la etiqueta de privacidad de Apple.
+
 ### Subida manual
 
 1. Generar `.aab` release (Objetivo 2).
@@ -235,6 +237,8 @@ Requiere **service account JSON** de Google Play en secret `GOOGLE_PLAY_SERVICE_
 ## Objetivo 5 — iOS TestFlight
 
 **Requisitos:** Mac o CI macOS, Apple Developer Program, certificados, App Store Connect app record.
+
+La etiqueta de privacidad de Apple se declara con los datos que recoge la app. El aviso de Personalización e Historial de Play no aplica a App Store: [`avisos-tienda/2026-12-09-google-play-personalizacion-historial.md`](./avisos-tienda/2026-12-09-google-play-personalizacion-historial.md).
 
 ### Manual (Xcode)
 

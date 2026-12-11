@@ -18,6 +18,47 @@ SPEC: `docs/05-open-spec/updates/001-Generalidades/SPEC-001-ui-profesional-paqsu
 No ejecutar las fases 1–6 de `INSTRUCCIONES_CURSOR_FRAMEWORK.md` sin TR **Especificado** y plan D1.  
 Cambio visual **una vez en el SDK**; el host adopta el export (reglas **19**, **44**).
 
+## CSS — SDK vs host (MUST)
+
+La UI profesional **no** se integra copiando hojas CSS del piloto PedidosWeb a cada producto. El camino feliz es consumir los exports del SDK; el host aporta markup/props y, como mucho, CSS de **dominio**.
+
+### Qué importa el host (único camino feliz)
+
+En el bootstrap (`main.tsx` o equivalente), en este orden conceptual:
+
+1. Tema DevExtreme vía `applyPsAppearance` / bridge del host (**no** importar CSS DX dentro de un `paq.css` local).
+2. `import '@paqsuite/react-core/paq.css'` — tokens `--ps-*` + `paqsuite-framework`.
+3. `import '@paqsuite/react-core/auth.css'` — si monta login / forgot / reset GEN-04.
+4. `import '@paqsuite/react-core/shell.css'` — shell, menú, topbar, superficie proceso GEN-19.
+
+Runtime: `applyPsAppearance(theme)` tras login, cambio de empresa o preview en ABM empresas. Ops: Framework `docs/06-operacion/adopcion-ui-profesional.md`.
+
+### Qué no se propaga entre hosts
+
+| Anti-patrón | Por qué |
+|-------------|---------|
+| Copiar / renombrar `pedidosWebShellMenuFix.css` (u homólogo) como “kit UI” en Partes, TANGO, `create-app` | Ese archivo es **deuda/piloto PW** (wrapper `.pedidosWebMenuNavigateBridge` + parches TreeView). No es requisito de adopción. |
+| Duplicar bloques de `shellLayout.css` / `paqsuite-framework.css` en el producto | Drift; viola reglas **19** / **44**. |
+| `shellAppearanceBridge.css` u overrides de fondo en `.dx-datagrid` / `.dx-pivotgrid` | Superficie proceso = tokens SDK (`--pq-process-*`); ver regla **44**. |
+
+Si un defecto de menú/shell se ve en **más de un host** (o en smoke con `PAQ_REPO_LAB=1`): **corregir en Framework** (`shellLayout.css` / `MenuSidebar`), no inventar un `*ShellMenuFix.css` por repo.
+
+### CSS legítimo en el host
+
+| Permitido | Ejemplo |
+|-----------|---------|
+| Dominio del producto | `PedidosCargaPage.css`, importación masiva, widgets de dashboard del host, kardex propio |
+| Puente **temporal** acotado | Solo si hay markup **único** del host (clase propia, no `.paqMenuSidebar`); comentario + deuda hacia SDK/CC Framework; **no** kit multi-host |
+| i18n / props de shell | Footer (`empresa` / `cliente` / `user` / `version`), labels menú, hero login vía env — sin forkear CSS GEN |
+
+### Checklist adopción CSS (host)
+
+- [ ] Solo `paq.css` + `shell.css` (+ `auth.css` si aplica) desde `@paqsuite/react-core`
+- [ ] Sin copia de `pedidosWebShellMenuFix.css` ni de `paqsuite-framework.css`
+- [ ] Sin CSS local sobre fondo de grilla/pivot de proceso
+- [ ] CSS propio limitado a pantallas de dominio o puente temporal documentado
+- [ ] Smoke: `data-ps-theme` en documento + shell/menú coherentes sin hoja “fix” del piloto
+
 ## Tipografía (MUST)
 
 Familias, normas §3.1 y prototipo:
@@ -86,4 +127,4 @@ Fuentes **self-hosted** con el SDK. Prohibido Google Fonts.
 
 ## Prohibido
 
-Cambiar lógica de negocio, APIs, SP o contratos de IA bajo el nombre de «UI profesional». Copiar `paqsuite-framework.css` al host. Dejar un bloque HTML nuevo sin familia tipográfica.
+Cambiar lógica de negocio, APIs, SP o contratos de IA bajo el nombre de «UI profesional». Copiar `paqsuite-framework.css` al host. Instalar en cada host un CSS tipo `*ShellMenuFix` del piloto PedidosWeb como si fuera parte del contrato UI. Dejar un bloque HTML nuevo sin familia tipográfica.

@@ -17,6 +17,7 @@ Guía **compartida (BASE)** para productos PaqSuite con stack **Laravel API + Re
 | [`02-especificacion-react-native-flutter.md`](./02-especificacion-react-native-flutter.md) | Índice RN / Flutter (detalle Flutter en `native/`) |
 | [`native/README.md`](./native/README.md) | **Flutter nativo** — arquitectura, testing, CI, templates |
 | [`03-comandos-generacion-aplicaciones.md`](./03-comandos-generacion-aplicaciones.md) | Comandos por objetivo (teléfono, release, CI, Play, TestFlight) |
+| [`avisos-tienda/2026-12-09-google-play-personalizacion-historial.md`](./avisos-tienda/2026-12-09-google-play-personalizacion-historial.md) | Aviso Google 15/12/2026. Releer al armar las publicaciones de Play y App Store: no es un cambio de la app ni de la ficha |
 | [`05-runbook-primera-prueba-android-emulador.md`](./05-runbook-primera-prueba-android-emulador.md) | **Primera prueba: smoke app, backend, API, troubleshooting** |
 | [`06-instalacion-emulador-android-studio.md`](./06-instalacion-emulador-android-studio.md) | **Instalación emulador Android: Studio, SDK, AVD, Device Manager, API 34** |
 | Regla Cursor | `.cursor/rules/base/80-mobile/00-mobile-especificaciones-programacion.mdc` |
@@ -376,6 +377,7 @@ Herramientas habituales: **Fastlane**, GitHub Actions (`upload-google-play`, etc
 - Aprobar la app en la tienda
 - Ficha de store (capturas, descripción, política de privacidad) — setup inicial manual
 - Primera configuración de keystore / certificados (one-time)
+- Avisos de la Cuenta de Google sobre Play (Personalización e Historial). El del 9/12/2026, vigente el 15/12/2026, no pide acción en la app ni en Play Console: [`avisos-tienda/2026-12-09-google-play-personalizacion-historial.md`](./avisos-tienda/2026-12-09-google-play-personalizacion-historial.md)
 
 ### 7.4 Etapas recomendadas de madurez
 
